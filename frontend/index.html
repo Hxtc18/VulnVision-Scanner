@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VulnVision Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-dark text-light">
+    <div class="container mt-5">
+        <h1 class="mb-4">🛡️ VulnVision Dashboard</h1>
+
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card text-bg-primary h-100">
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                        <h5 class="card-title">Total de Escaneos</h5>
+                        <p class="card-text display-1 fw-bold" id="total-escaneos">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card bg-dark border-secondary h-100">
+                    <div class="card-body">
+                        <h5 class="card-title text-center text-secondary">Estado del Último Escaneo</h5>
+                        <canvas id="graficaEstados"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3>Historial de Reconocimiento</h3>
+        <table class="table table-dark table-hover mt-3 border-primary">
+            <thead>
+                <tr class="table-primary text-dark">
+                    <th>ID</th>
+                    <th>Fecha del Escaneo</th>
+                    <th>Objetivo (IP)</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-escaneos">
+            </tbody>
+        </table>
+    </div>
+
+    <div class="modal fade" id="modalServicios" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content bg-dark text-light border-primary">
+                <div class="modal-header border-primary">
+                    <h5 class="modal-title">Detalles del Escaneo #<span id="modal-scan-id"></span></h5>
+                    
+                    <a id="btn-descargar-pdf" href="#" class="btn btn-sm btn-danger ms-auto me-3" target="_blank">
+                        📄 Generar PDF
+                    </a>
+                    
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-dark table-striped">
+                        <thead>
+                            <tr>
+                                <th>Puerto</th>
+                                <th>Protocolo</th>
+                                <th>Servicio</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-puertos">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let myChart = null;
+
+        async function cargarDatos() {
+            try {
+                const respuesta = await fetch('http://127.0.0.1:8000/api/escaneos');
+                const datos = await respuesta.json();
+                document.getElementById('total-escaneos').innerText = datos.total_escaneos;
+
+                const tabla = document.getElementById('tabla-escaneos');
+                tabla.innerHTML = ''; 
+                datos.historial.forEach(escaneo => {
+                    tabla.innerHTML += `<tr>
+                        <td>#${escaneo.id}</td>
+                        <td>${escaneo.fecha}</td>
+                        <td class="text-info fw-bold">${escaneo.objetivo}</td>
+                        <td><button class="btn btn-sm btn-outline-info" onclick="verDetalles(${escaneo.id})">Ver Puertos</button></td>
+                    </tr>`;
+                });
+
+                if(datos.historial.length > 0) graficarUltimoEscaneo(datos.historial[0].id);
+            } catch (error) { console.error("Error API:", error); }
+        }
+
+        async function graficarUltimoEscaneo(id) {
+            const res = await fetch(`http://127.0.0.1:8000/api/escaneos/${id}/servicios`);
+            const servicios = await res.json();
+            let abiertos = servicios.filter(s => s.estado === 'open').length;
+            let cerrados = servicios.length - abiertos;
+
+            const ctx = document.getElementById('graficaEstados').getContext('2d');
+            if(myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: { labels: ['Abiertos', 'Cerrados'], datasets: [{ data: [abiertos, cerrados], backgroundColor: ['#dc3545', '#6c757d'] }] },
+                options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#fff' } } } }
+            });
+        }
+
+        async function verDetalles(id) {
+            document.getElementById('modal-scan-id').innerText = id;
+            // Configurar el enlace del botón PDF
+            document.getElementById('btn-descargar-pdf').href = `http://127.0.0.1:8000/api/escaneos/${id}/pdf`;
+            
+            const tablaPuertos = document.getElementById('tabla-puertos');
+            tablaPuertos.innerHTML = '<tr><td colspan="4" class="text-center">Cargando...</td></tr>';
+            
+            const modal = new bootstrap.Modal(document.getElementById('modalServicios'));
+            modal.show();
+
+            try {
+                const respuesta = await fetch(`http://127.0.0.1:8000/api/escaneos/${id}/servicios`);
+                const servicios = await respuesta.json();
+                tablaPuertos.innerHTML = '';
+                servicios.forEach(srv => {
+                    let colorEstado = srv.estado === 'open' ? 'text-danger fw-bold' : 'text-secondary';
+                    tablaPuertos.innerHTML += `<tr><td>${srv.puerto}</td><td>${srv.protocolo}</td><td>${srv.servicio || '-'}</td><td class="${colorEstado}">${srv.estado}</td></tr>`;
+                });
+            } catch (error) { tablaPuertos.innerHTML = '<tr><td colspan="4" class="text-danger">Error.</td></tr>'; }
+        }
+
+        cargarDatos();
+    </script>
+</body>
+</html>

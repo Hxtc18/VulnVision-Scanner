@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documentación Técnica - VulnVision</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --heading: #58a6ff;
+    --accent: #f78166;
+    --code-bg: #010409;
+    --table-head: #21262d;
+    --muted: #8b949e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 32px;
+  }
+  header h1 {
+    font-size: 2.1rem;
+    margin: 0 0 6px;
+    color: #ffffff;
+  }
+  header p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  h2 {
+    color: var(--heading);
+    font-size: 1.4rem;
+    margin-top: 48px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    color: #d2a8ff;
+    font-size: 1.1rem;
+    margin-top: 28px;
+  }
+  p { margin: 12px 0; }
+  a { color: var(--accent); }
+  code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.88em;
+    color: #79c0ff;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 0.87rem;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #a5d6ff;
+  }
+  ul, ol { padding-left: 22px; }
+  li { margin: 6px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+  }
+  th {
+    background: var(--table-head);
+    color: #ffffff;
+  }
+  tr:nth-child(even) td {
+    background: rgba(255,255,255,0.02);
+  }
+  .tree {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-family: monospace;
+    font-size: 0.87rem;
+    white-space: pre;
+    color: #a5d6ff;
+    overflow-x: auto;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(88,166,255,0.15);
+    color: var(--heading);
+    border: 1px solid rgba(88,166,255,0.4);
+    border-radius: 20px;
+    padding: 2px 12px;
+    font-size: 0.78rem;
+    margin-right: 6px;
+  }
+  .note {
+    background: rgba(247,129,102,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin: 16px 0;
+    font-size: 0.93rem;
+  }
+  .note strong { color: var(--accent); }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--heading);
+    color: #0d1117;
+    font-weight: bold;
+    font-size: 0.8rem;
+    margin-right: 8px;
+  }
+  footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>🛡️ Documentación Técnica — VulnVision</h1>
+    <p>Herramienta de reconocimiento y escaneo de puertos con API REST, base de datos SQLite y dashboard web · Entorno: Kali Linux</p>
+    <span class="badge">Python 3.13</span>
+    <span class="badge">FastAPI</span>
+    <span class="badge">Nmap</span>
+    <span class="badge">SQLite</span>
+    <span class="badge">Bootstrap + Chart.js</span>
+  </header>
+
+  <h2>1. Descripción General</h2>
+  <p>
+    <strong>VulnVision</strong> es una aplicación de reconocimiento y escaneo de puertos/servicios diseñada para ejecutarse sobre <strong>Kali Linux</strong>.
+    Permite lanzar escaneos de red con <strong>Nmap</strong> desde Python, almacenar los resultados en una base de datos <strong>SQLite</strong>,
+    exponerlos a través de una <strong>API REST con FastAPI</strong>, y visualizarlos en un <strong>dashboard web</strong> (HTML + Bootstrap + Chart.js),
+    incluyendo la generación de reportes en <strong>PDF</strong>.
+  </p>
+
+  <h3>Arquitectura del proyecto</h3>
+  <div class="tree">VulnVision/
+├── app/
+│   └── main.py          # API REST (FastAPI)
+├── database/
+│   ├── database.py       # Capa de acceso a datos (SQLite)
+│   └── vulnvision.db     # Base de datos SQLite
+├── scanner/
+│   └── scanner.py        # Módulo de escaneo (python-nmap)
+├── frontend/
+│   └── index.html        # Dashboard (Bootstrap + Chart.js)
+├── reports/               # Carpeta destino de reportes generados
+├── test/                  # Carpeta de pruebas
+└── venv/                  # Entorno virtual de Python</div>
+
+  <p><strong>Flujo de trabajo:</strong></p>
+  <ol>
+    <li><code>scanner.py</code> ejecuta un escaneo Nmap contra un objetivo (IP/host).</li>
+    <li>Los resultados se guardan en <code>vulnvision.db</code> mediante <code>database.py</code>.</li>
+    <li><code>main.py</code> (FastAPI) expone esos datos vía endpoints REST y permite generar PDF.</li>
+    <li><code>index.html</code> consume la API y muestra el historial, gráficas y detalles de puertos.</li>
+  </ol>
+
+  <h2>2. Requisitos Previos</h2>
+  <ul>
+    <li><strong>Sistema operativo:</strong> Kali Linux (probado en instalación estándar de Kali).</li>
+    <li><strong>Python:</strong> 3.13 (el entorno virtual del proyecto usa <code>python3.13</code>).</li>
+    <li><strong>Nmap</strong> instalado a nivel de sistema (el módulo <code>python-nmap</code> es solo un wrapper que invoca al binario <code>nmap</code>).</li>
+    <li>Permisos de administrador (<code>sudo</code>) para escaneos que requieran privilegios elevados.</li>
+  </ul>
+
+  <h2>3. Instalación en Kali Linux</h2>
+
+  <h3><span class="step-num">1</span>Actualizar el sistema e instalar dependencias base</h3>
+  <pre><code>sudo apt update && sudo apt upgrade -y
+sudo apt install -y python3 python3-venv python3-pip nmap git</code></pre>
+  <p>Verifica que Nmap esté instalado correctamente:</p>
+  <pre><code>nmap --version</code></pre>
+
+  <h3><span class="step-num">2</span>Clonar / copiar el proyecto</h3>
+  <pre><code>cd ~
+# Si viene como .tar.gz
+tar -xzf VulnVision_Proyecto_tar.gz
+cd VulnVision</code></pre>
+
+  <h3><span class="step-num">3</span>Crear y activar el entorno virtual</h3>
+  <pre><code>python3 -m venv venv
+source venv/bin/activate</code></pre>
+  <p>Verás el prefijo <code>(venv)</code> en la terminal, indicando que el entorno virtual está activo.</p>
+
+  <h3><span class="step-num">4</span>Instalar las dependencias (APIs / librerías Python)</h3>
+  <pre><code>pip install --upgrade pip
+pip install fastapi uvicorn python-nmap fpdf2 pillow</code></pre>
+
+  <table>
+    <thead>
+      <tr><th>Librería</th><th>Versión usada</th><th>Función en el proyecto</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>fastapi</code></td><td>0.139.0</td><td>Framework para construir la API REST</td></tr>
+      <tr><td><code>uvicorn</code></td><td>0.51.0</td><td>Servidor ASGI que ejecuta la API FastAPI</td></tr>
+      <tr><td><code>python-nmap</code></td><td>0.7.1</td><td>Wrapper en Python para ejecutar y parsear escaneos de Nmap</td></tr>
+      <tr><td><code>fpdf2</code></td><td>2.8.7</td><td>Generación de reportes PDF</td></tr>
+      <tr><td><code>pillow</code></td><td>12.3.0</td><td>Dependencia de fpdf2 para manejo de imágenes en el PDF</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><strong>Nota:</strong> <code>sqlite3</code> no requiere instalación adicional: viene incluido en la librería estándar de Python.</div>
+
+  <p>Opcionalmente, puedes generar un archivo de dependencias para reinstalaciones futuras:</p>
+  <pre><code>pip freeze > requirements.txt</code></pre>
+  <p>Y en una nueva instalación, bastaría con:</p>
+  <pre><code>pip install -r requirements.txt</code></pre>
+
+  <h2>4. Configuración del Proyecto</h2>
+
+  <h3>4.1 Base de datos (SQLite)</h3>
+  <p>
+    El archivo <code>database/database.py</code> gestiona la base de datos <code>vulnvision.db</code>, ubicada automáticamente en la
+    carpeta <code>database/</code> (ruta calculada de forma relativa, por lo que no requiere configuración manual de rutas).
+  </p>
+  <p>Para inicializar (o reinicializar) la base de datos manualmente:</p>
+  <pre><code>cd VulnVision
+source venv/bin/activate
+python database/database.py</code></pre>
+  <p>Esto crea dos tablas si no existen:</p>
+  <ul>
+    <li><strong>escaneos</strong>: <code>id</code>, <code>fecha</code> (timestamp automático), <code>objetivo</code>.</li>
+    <li><strong>servicios</strong>: <code>id</code>, <code>escaneo_id</code> (FK), <code>ip</code>, <code>puerto</code>, <code>protocolo</code>, <code>estado</code>, <code>servicio</code>, <code>version</code>.</li>
+  </ul>
+
+  <h3>4.2 Módulo de escaneo (Scanner)</h3>
+  <p><code>scanner/scanner.py</code> utiliza <code>python-nmap</code> para escanear un objetivo con el siguiente comando equivalente:</p>
+  <pre><code>nmap -p 22,80,443,3306 -sV &lt;objetivo&gt;</code></pre>
+  <p>Es decir, analiza los puertos 22 (SSH), 80 (HTTP), 443 (HTTPS) y 3306 (MySQL), con detección de versión de servicio (<code>-sV</code>).</p>
+  <p>Por defecto, en el bloque <code>if __name__ == "__main__":</code> el objetivo está fijado a <code>192.168.1.1</code>. Para escanear otra IP o rango, edita esa línea:</p>
+  <pre><code>objetivo = '192.168.1.1'  # &lt;-- Cambiar por la IP/host deseado</code></pre>
+  <p>Para ejecutar un escaneo de forma manual (guarda automáticamente los resultados en la base de datos):</p>
+  <pre><code>cd VulnVision
+source venv/bin/activate
+python scanner/scanner.py</code></pre>
+  <div class="note"><strong>Nota de permisos:</strong> si Nmap requiere privilegios elevados para ciertas técnicas de escaneo, ejecuta con <code>sudo</code> dentro del entorno virtual (<code>sudo venv/bin/python scanner/scanner.py</code>), ya que <code>sudo python</code> fuera del venv perdería las librerías instaladas.</div>
+
+  <h3>4.3 API REST (FastAPI)</h3>
+  <p>
+    <code>app/main.py</code> expone la API con CORS habilitado para todos los orígenes (<code>allow_origins=["*"]</code>), pensado para desarrollo local.
+    Para producción, se recomienda restringir esto a dominios específicos.
+  </p>
+  <p>Para levantar el servidor:</p>
+  <pre><code>cd VulnVision
+source venv/bin/activate
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000</code></pre>
+  <ul>
+    <li><code>--reload</code>: recarga automática en desarrollo (quitar en producción).</li>
+    <li><code>--host 0.0.0.0</code>: permite acceso desde otras máquinas de la red (usar <code>127.0.0.1</code> si solo es acceso local).</li>
+    <li><code>--port 8000</code>: puerto por defecto usado también en el frontend.</li>
+  </ul>
+  <p>Una vez arriba, la API estará disponible en: <code>http://127.0.0.1:8000</code></p>
+  <p>FastAPI genera documentación interactiva automáticamente en:</p>
+  <pre><code>http://127.0.0.1:8000/docs      (Swagger UI)
+http://127.0.0.1:8000/redoc     (ReDoc)</code></pre>
+
+  <h3>4.4 Frontend (Dashboard)</h3>
+  <p>
+    <code>frontend/index.html</code> es un archivo estático que consume la API mediante <code>fetch()</code> apuntando a
+    <code>http://127.0.0.1:8000</code>. No requiere servidor propio: puede abrirse directamente en el navegador, o servirse con un servidor HTTP simple:
+  </p>
+  <pre><code>cd VulnVision/frontend
+python3 -m http.server 5500</code></pre>
+  <p>Y luego acceder desde el navegador a:</p>
+  <pre><code>http://127.0.0.1:5500</code></pre>
+  <div class="note"><strong>Importante:</strong> si cambias el host/puerto de la API, debes actualizar las URLs <code>http://127.0.0.1:8000/...</code> dentro de <code>index.html</code> (funciones <code>cargarDatos()</code>, <code>graficarUltimoEscaneo()</code> y <code>verDetalles()</code>).</div>
+
+  <h2>5. Endpoints de la API</h2>
+  <table>
+    <thead>
+      <tr><th>Método</th><th>Ruta</th><th>Descripción</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>GET</code></td><td><code>/</code></td><td>Verifica que la API esté en línea.</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/escaneos</code></td><td>Devuelve el historial completo de escaneos (ordenado por fecha descendente) y el total.</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/escaneos/{escaneo_id}/servicios</code></td><td>Devuelve los puertos/servicios detectados para un escaneo específico.</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/escaneos/{escaneo_id}/pdf</code></td><td>Genera y descarga un reporte PDF del escaneo indicado.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Ejemplos de uso (curl)</h3>
+  <pre><code># Ver estado de la API
+curl http://127.0.0.1:8000/
+
+# Listar historial de escaneos
+curl http://127.0.0.1:8000/api/escaneos
+
+# Ver servicios de un escaneo específico (ID = 1)
+curl http://127.0.0.1:8000/api/escaneos/1/servicios
+
+# Descargar el reporte PDF del escaneo con ID = 1
+curl -o Reporte_1.pdf http://127.0.0.1:8000/api/escaneos/1/pdf</code></pre>
+
+  <h2>6. Generación de Reportes PDF</h2>
+  <p>
+    El endpoint <code>/api/escaneos/{escaneo_id}/pdf</code> usa <strong>fpdf2</strong> para construir un PDF con:
+  </p>
+  <ul>
+    <li>Título "Reporte VulnVision".</li>
+    <li>El objetivo escaneado.</li>
+    <li>Una tabla con columnas <strong>Puerto / Servicio / Estado</strong>.</li>
+  </ul>
+  <p>
+    El archivo se genera con el nombre <code>Reporte_{id}.pdf</code> en el directorio desde donde se ejecuta <code>uvicorn</code>,
+    y se devuelve como descarga (<code>FileResponse</code>). Desde el dashboard, el botón <strong>"📄 Generar PDF"</strong> dentro
+    del modal de detalles enlaza directamente a este endpoint.
+  </p>
+
+  <h2>7. Flujo de Ejecución Completo (Puesta en Marcha)</h2>
+  <p>Resumen de comandos, en orden, para levantar todo el sistema desde cero en Kali Linux:</p>
+  <pre><code># 1. Dependencias del sistema
+sudo apt update && sudo apt install -y python3 python3-venv python3-pip nmap
+
+# 2. Entrar al proyecto y crear entorno virtual
+cd VulnVision
+python3 -m venv venv
+source venv/bin/activate
+
+# 3. Instalar librerías Python
+pip install --upgrade pip
+pip install fastapi uvicorn python-nmap fpdf2 pillow
+
+# 4. Inicializar base de datos
+python database/database.py
+
+# 5. (Opcional) Ejecutar un escaneo de prueba
+python scanner/scanner.py
+
+# 6. Levantar la API
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# 7. En otra terminal, servir el frontend
+cd VulnVision/frontend
+python3 -m http.server 5500</code></pre>
+  <p>Luego, abrir en el navegador: <code>http://127.0.0.1:5500</code></p>
+
+  <h2>8. Consideraciones de Seguridad y Buenas Prácticas</h2>
+  <ul>
+    <li><strong>Uso ético:</strong> Nmap solo debe usarse contra hosts/redes propios o con autorización explícita; escanear redes de terceros sin permiso puede ser ilegal.</li>
+    <li><strong>CORS abierto (*)</strong>: adecuado solo para entorno de desarrollo local; en producción debe limitarse a los orígenes reales del frontend.</li>
+    <li><strong>Sin autenticación:</strong> la API actualmente no implementa autenticación/autorización; cualquier persona con acceso a la red podría consultar el historial de escaneos. Se recomienda añadir un mecanismo de autenticación (API Key, JWT, etc.) antes de exponerla fuera de <code>localhost</code>.</li>
+    <li><strong>Concurrencia SQLite:</strong> al usar SQLite con conexiones abiertas y cerradas por cada petición, es adecuado para uso individual/laboratorio, pero no se recomienda para múltiples usuarios concurrentes en producción (se sugeriría migrar a PostgreSQL/MySQL si el proyecto escala).</li>
+  </ul>
+
+  <footer>
+    Documentación técnica generada para el proyecto VulnVision · Entorno de referencia: Kali Linux
+  </footer>
+
+</div>
+</body>
+</html>
